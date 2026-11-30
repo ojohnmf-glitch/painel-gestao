@@ -18,7 +18,7 @@ A aba Prioridades foi removida: o tipo `prioridade` ficou oculto do menu Novo e 
   A gaveta de edição (`openDrawer`) é gerada a partir dele. Campo novo = uma linha em `campos`.
 - Painel de pautas (`pautas()`): tipos `lista` (bloco ou coluna, título editável no lugar) e `tarefa` (texto editável no
   lugar, `feito`, `prazo`, `prioridade` alta/media/baixa). O modo (`lista` ou `quadro`) fica em `config.visaoModo`.
-  Menu flutuante `openPop` + `popOpcoes` (pelo ícone de calendário) para data (Hoje, Amanhã, +7 dias, Escolher abre `calendario()`
+  Menu flutuante `openPop` + `popOpcoes` (pela setinha para baixo) para data (Hoje, Amanhã, +7 dias, Escolher abre `calendario()`
   desenhado no próprio menu), prioridade, Arquivar e Excluir; clicar de novo na opção marcada desmarca. Tarefas arrastam
   dentro e entre blocos (`sortable` com `group`), blocos arrastam entre si. Concluídas vão para o fim do bloco;
   arquivadas (`arquivada: true`) somem e voltam pelo rodapé "Mostrar n arquivadas".
