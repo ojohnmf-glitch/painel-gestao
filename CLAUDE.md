@@ -15,6 +15,9 @@ A aba Prioridades foi removida: o tipo `prioridade` ficou oculto do menu Novo e 
 - `TIPOS`: esquema de cada tipo de registro (`area`, `atencao`, `projeto`, `prioridade`, `pessoa`, `avaliacao`, `devponto`,
   `acaodev`, que é o plano de ação da aba Desenvolvimento, desenhado em `planoAcao()` como tabela que vira cards no celular,
   e `iniciativa`, projeto simples de uma área com título, prazo e descrição, listado dentro do cartão da área).
+  Projetos da área (`iniRow`, `iniAddBox`): criados pelo campo "+ Adicionar projeto" no próprio cartão (Enter cria e
+  mantém o foco), nome e descrição editados no lugar (`textoVivo`), prazo pelo menu de data (`popOpcoes` com `soData`),
+  arrastar e excluir em dois cliques. Sem gaveta.
   A gaveta de edição (`openDrawer`) é gerada a partir dele. Campo novo = uma linha em `campos`.
 - Painel de pautas (`pautas()`): tipos `lista` (bloco ou coluna, título editável no lugar) e `tarefa` (texto editável no
   lugar, `feito`, `prazo`, `prioridade` alta/media/baixa). O modo (`lista` ou `quadro`) fica em `config.visaoModo`.

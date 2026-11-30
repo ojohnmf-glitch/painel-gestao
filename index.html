@@ -213,7 +213,23 @@ button.panel-head { border: 0; width: calc(100% + 2 * var(--card-pad)); text-ali
 .inl { border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 0 4px; margin: 0 -4px; font: inherit; font-size: 14px; color: inherit; max-width: 100%; }
 .inl:hover { border-color: var(--hairline); } .inl:focus { outline: 2px solid var(--blue); outline-offset: 0; background: var(--paper); }
 textarea.inl { width: 100%; resize: vertical; min-height: 44px; font-weight: 600; line-height: 1.35; }
-.ini .row { padding: 8px 0; } .ini .row .t { font-weight: 600; }
+.ini { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ini-item { display: flex; gap: 4px; align-items: flex-start; background: var(--paper); border-radius: 10px; padding: 6px 6px 6px 4px; box-shadow: rgba(0,0,0,.05) 0 1px 2px; }
+.ini-item.dragging { opacity: .45; }
+.ini-item .grip { font-size: 13px; padding: 5px 2px; margin: 0; opacity: .5; }
+.ini-body { flex: 1; min-width: 0; }
+.ini-tit { display: block; width: 100%; border: 0; background: transparent; padding: 3px 4px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.ini-desc { display: block; width: 100%; border: 0; background: transparent; resize: none; overflow: hidden; padding: 0 4px 2px; font-size: 13px; line-height: 1.45; color: var(--ash); min-height: 22px; }
+.ini-tit::placeholder, .ini-desc::placeholder { color: var(--silver); font-weight: 400; }
+.ini-tit:focus, .ini-desc:focus { outline: 0; box-shadow: inset 0 -2px 0 var(--blue); }
+.ini-due { flex: none; border: 0; background: transparent; border-radius: 6px; padding: 3px 6px; font-size: 12px; color: var(--fog); white-space: nowrap; display: inline-flex; align-items: center; }
+.ini-due:hover { background: var(--mist); color: var(--ink); }
+.ini-due.late { color: var(--crit-text); font-weight: 600; } .ini-due.vazio { color: var(--silver); }
+.ini-due svg { width: 16px; height: 16px; }
+.ini-item .mini { width: 24px; height: 24px; color: var(--silver); font-size: 14px; }
+.ini-item .mini:hover { color: var(--crit-text); }
+.ini-item .mini[data-arm] { width: auto; padding: 0 6px; font-size: 12px; color: var(--crit-text); background: var(--crit-soft); }
+.ini-add { margin-top: 6px; } .ini-add .plus { border: 0; background: transparent; padding: 0; cursor: pointer; }
 .ini-head { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .ini-head .lbl { margin: 0; flex: 1; }
 
@@ -612,11 +628,29 @@ function planoAcao() {
         rows.map(linha)), reordenar) : h("p", { class: "empty" }, all.length ? "Nenhuma ação com esses filtros." : "Nenhuma ação ainda. Use Adicionar para criar a primeira.")));
 }
 
-const iniRow = p => { const venc = p.prazo && p.prazo < today();
-  return h("div", { class: "row", "data-id": p.id }, grip(),
-    h("button", { class: "body", type: "button", onclick: () => openDrawer("iniciativa", p) }, h("div", { class: "t" }, p.titulo || "(sem título)"),
-      h("div", { class: "meta" }, p.prazo && h("span", { class: "chip" + (venc ? " critico" : "") }, (venc ? "venceu em " : "até ") + fmtDate(p.prazo))),
-      p.descricao && h("div", { class: "txt" }, p.descricao))); };
+/* Projetos da área: nome e descrição editados no próprio cartão; prazo pelo menu de data. */
+const iniAdd = {};
+function iniRow(p) {
+  const venc = p.prazo && p.prazo < today();
+  const tit = h("input", { class: "ini-tit", type: "text", value: p.titulo || "", placeholder: "Nome do projeto", "aria-label": "Nome do projeto", "data-foco": "it-" + p.id,
+    ...textoVivo(p.id, "titulo"), onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); e.target.parentElement.querySelector(".ini-desc").focus(); } if (e.key === "Escape") e.target.blur(); } });
+  const vivo = textoVivo(p.id, "descricao");
+  const desc = h("textarea", { class: "ini-desc", rows: "1", placeholder: "Descrição", "aria-label": "Descrição do projeto", "data-foco": "id-" + p.id,
+    oninput: e => { ajustarAltura(e.target); vivo.oninput(e); }, onchange: vivo.onchange, onkeydown: e => { if (e.key === "Escape") e.target.blur(); } });
+  desc.value = p.descricao || "";
+  const prazo = h("button", { class: "ini-due" + (p.prazo ? (venc ? " late" : "") : " vazio"), type: "button", title: "Prazo", "aria-label": p.prazo ? "Prazo " + fmtDate(p.prazo) : "Definir prazo",
+    onclick: e => openPop(e.currentTarget, popOpcoes(p, f => patch(p.id, f), null, { soData: true })) }, p.prazo ? (venc ? "venceu " : "até ") + fmtDate(p.prazo).slice(0, 5) : ICON.cal());
+  const excluir = h("button", { class: "mini", type: "button", "aria-label": "Excluir projeto", title: "Excluir", onclick: e => { const b = e.currentTarget;
+    if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Excluir?"; return; } del(p.id).catch(() => {}); } }, "×");
+  return h("div", { class: "ini-item", "data-id": p.id }, grip(), h("div", { class: "ini-body" }, tit, desc), prazo, excluir);
+}
+function iniAddBox(a) {
+  const criar = () => { const v = (iniAdd[a.id] || "").trim(); if (!v) { inp.focus(); return; } iniAdd[a.id] = ""; foco = "[data-foco=\"ia-" + a.id + "\"]";
+    put({ id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), tipo: "iniciativa", area: a.id, titulo: v, prazo: "", descricao: "", ordem: Date.now(), criadoEm: new Date().toISOString() }).catch(() => {}); };
+  const inp = h("input", { class: "txt", type: "text", value: iniAdd[a.id] || "", placeholder: "Adicionar projeto", "aria-label": "Novo projeto em " + (a.nome || "área"), "data-foco": "ia-" + a.id,
+    oninput: e => iniAdd[a.id] = e.target.value, onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); criar(); } } });
+  return h("div", { class: "add ini-add" }, h("button", { class: "plus", type: "button", "aria-label": "Adicionar projeto", onclick: criar }, "+"), inp);
+}
 
 /* ---------- Painel de pautas (Visão geral) ---------- */
 const PRIOS_TAREFA = [["alta", "Alta"], ["media", "Média"], ["baixa", "Baixa"], ["", "Nenhuma"]];
@@ -658,7 +692,7 @@ function calendario(sel, onPick) { /* Mês navegável; clique no dia escolhe. se
       h("div", { class: "cal-grid" }, ...["D", "S", "T", "Q", "Q", "S", "S"].map(x => h("span", { class: "wd" }, x)), ...cel)); };
   paint(); return box;
 }
-function popOpcoes(cur, aplicar, extra) { /* Menu de data e prioridade. cur = {prazo, prioridade}; aplicar(campos) grava. Clicar de novo no que já está marcado desmarca. */
+function popOpcoes(cur, aplicar, extra, opts = {}) { /* Menu de data e prioridade. cur = {prazo, prioridade}; aplicar(campos) grava. Clicar de novo no que já está marcado desmarca. */
   const atalhos = [today(), addDias(1), addDias(7)], avulsa = !!cur.prazo && !atalhos.includes(cur.prazo);
   const dataBtn = (icon, label, v) => h("button", { type: "button", "aria-pressed": String(cur.prazo === v), onclick: () => { aplicar({ prazo: cur.prazo === v ? "" : v }); closePop(); } }, icon, label);
   const calHost = h("div", { class: "cal-host" }); let aberto = false;
@@ -667,8 +701,8 @@ function popOpcoes(cur, aplicar, extra) { /* Menu de data e prioridade. cur = {p
   return [h("div", { class: "lbl" }, "Data"),
     h("div", { class: "pop-grid" }, dataBtn(ICON.sol(), "Hoje", atalhos[0]), dataBtn(ICON.amanha(), "Amanhã", atalhos[1]), dataBtn(ICON.sete(), "+7 dias", atalhos[2]), escolher),
     calHost,
-    h("div", { class: "lbl" }, "Prioridade"),
-    h("div", { class: "pop-grid" }, ...PRIOS_TAREFA.map(([v, n]) => h("button", { type: "button", "aria-pressed": String((cur.prioridade || "") === v), onclick: () => { aplicar({ prioridade: (cur.prioridade || "") === v ? "" : v }); closePop(); } }, ICON.flag(v), n))),
+    !opts.soData && h("div", { class: "lbl" }, "Prioridade"),
+    !opts.soData && h("div", { class: "pop-grid" }, ...PRIOS_TAREFA.map(([v, n]) => h("button", { type: "button", "aria-pressed": String((cur.prioridade || "") === v), onclick: () => { aplicar({ prioridade: (cur.prioridade || "") === v ? "" : v }); closePop(); } }, ICON.flag(v), n))),
     ...(extra || [])];
 }
 const dueChip = (t) => { if (!t.prazo) return null; const hoje = today(), cls = t.feito ? "" : t.prazo === hoje ? "hoje" : t.prazo < hoje ? "late" : "";
@@ -771,9 +805,9 @@ const VIEWS = {
           h("button", { class: "panel-head", type: "button", onclick: () => openDrawer("area", a) }, h("span", { class: "dot " + (a.saude || "") }), a.nome, h("span", { class: "cnt" }, lbl(SAUDE, a.saude) + " · editar")),
           kv([["Leitura do momento", a.resumo], ["Destaques", a.destaques], ["Riscos e pendências", a.riscos]]),
           !(a.resumo || a.destaques || a.riscos) && h("p", { class: "empty" }, "Clique na faixa para registrar a leitura da área."),
-          h("div", { class: "ini-head" }, h("div", { class: "lbl" }, "Projetos da área" + (ini.length ? " (" + ini.length + ")" : "")),
-            h("button", { class: "btn small", type: "button", onclick: () => openDrawer("iniciativa", null, { area: a.id }) }, "Adicionar projeto")),
-          ini.length ? sortable(h("div", { class: "ini" }, ini.map(iniRow)), reordenar) : h("p", { class: "empty", style: "padding:4px 0" }, "Nenhum projeto ainda."),
+          h("div", { class: "ini-head" }, h("div", { class: "lbl" }, "Projetos da área" + (ini.length ? " (" + ini.length + ")" : ""))),
+          ini.length ? sortable(h("div", { class: "ini" }, ini.map(iniRow)), reordenar) : null,
+          iniAddBox(a),
           pr.length ? h("div", { class: "lbl row", style: "border:0;padding:10px 0 0" }, "Projetos para o 1:1 (" + pr.length + ")") : null, ...pr.map(p => projRow(p)),
           at.length ? h("div", { class: "lbl row", style: "border:0;padding:10px 0 0" }, "Pontos da " + G() + " (" + at.length + ")") : null, ...at.map(x => atRow(x)),
           pri.length ? h("div", { class: "lbl row", style: "border:0;padding:10px 0 0" }, "Prioridades (" + pri.length + ")") : null, ...pri.map(x => prioRow(x)));
@@ -831,7 +865,7 @@ function render() {
   if (!foco && chave) { const el = main.querySelector("[data-foco=\"" + chave + "\"]");
     if (el) { if (el.value !== antes.v) el.value = antes.v; el.focus(); try { el.setSelectionRange(antes.a, antes.b); } catch (e) {} } }
   if (foco) { const el = main.querySelector(foco); foco = null; if (el) { el.focus(); if (el.select && el.classList.contains("col-title")) el.select(); } }
-  main.querySelectorAll(".nota-txt").forEach(ajustarAltura);
+  main.querySelectorAll(".nota-txt, .ini-desc").forEach(ajustarAltura);
 }
 function go(k) { tab = VIEWS[k] ? k : "visao"; try { if (location.hash !== "#" + tab) location.hash = tab; } catch (e) {} render(); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", () => { const k = location.hash.slice(1); if (VIEWS[k] && k !== tab) { tab = k; render(); } });
