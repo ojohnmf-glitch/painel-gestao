@@ -381,23 +381,38 @@ const lbl = (opts, v) => (opts.find(o => o[0] === v) || [0, ""])[1];
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.tm); toast.tm = setTimeout(() => t.hidden = true, 2600); }
 
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify([...items.values()])); } catch (e) {} }
-async function put(item) {
+/* No Supabase a tela muda na hora e a rede grava depois, em fila por registro (a ordem das gravações se mantém).
+   Assim nenhuma resposta atrasada redesenha a tela por cima do que está sendo digitado. Se falhar, desfaz. */
+const filas = new Map();
+function enfileirar(id, fn) {
+  const prox = (filas.get(id) || Promise.resolve()).then(fn, fn), marca = prox.catch(() => {});
+  filas.set(id, marca); marca.then(() => { if (filas.get(id) === marca) filas.delete(id); }); return prox;
+}
+async function put(item, opts = {}) {
   const { id, ...data } = item;
-  if (local) { items.set(id, item); saveLocal(); render(); return; }
-  if (sb) { const { tipo, ordem, ...dados } = data;
-    const { error } = await sb.from("itens").upsert({ id, tipo, ordem: ordem == null ? null : Math.round(ordem), dados });
-    if (error) { toast("Não consegui salvar. Tente de novo em instantes."); throw error; }
-    items.set(id, item); render(); return; }
+  if (local) { items.set(id, item); saveLocal(); if (!opts.silent) render(); return; }
+  if (sb) { const prev = items.get(id), { tipo, ordem, ...dados } = data;
+    items.set(id, item); if (!opts.silent) render();
+    let error = null; try { ({ error } = await enfileirar(id, () => sb.from("itens").upsert({ id, tipo, ordem: ordem == null ? null : Math.round(ordem), dados }))); } catch (e) { error = e; }
+    if (error) { if (items.get(id) === item) { prev ? items.set(id, prev) : items.delete(id); render(); } toast("Não consegui salvar. Tente de novo em instantes."); throw error; }
+    return; }
   try { await col.doc(id).set(data); } catch (e) { toast("Não consegui salvar. Tente de novo em instantes."); throw e; }
 }
-async function patch(id, fields) { const cur = items.get(id); if (cur) return put({ ...cur, ...fields, atualizadoEm: new Date().toISOString() }).catch(() => {}); }
+async function patch(id, fields, opts) { const cur = items.get(id); if (!cur) return;
+  if (Object.keys(fields).every(k => cur[k] === fields[k])) return;
+  return put({ ...cur, ...fields, atualizadoEm: new Date().toISOString() }, opts).catch(() => {}); }
 async function del(id) {
   if (local) { items.delete(id); saveLocal(); render(); return; }
-  if (sb) { const { error } = await sb.from("itens").delete().eq("id", id);
-    if (error) { toast("Não consegui excluir. Tente de novo em instantes."); throw error; }
-    items.delete(id); render(); return; }
+  if (sb) { const prev = items.get(id); items.delete(id); render();
+    let error = null; try { ({ error } = await enfileirar(id, () => sb.from("itens").delete().eq("id", id))); } catch (e) { error = e; }
+    if (error) { if (prev && !items.has(id)) { items.set(id, prev); render(); } toast("Não consegui excluir. Tente de novo em instantes."); throw error; }
+    return; }
   try { await col.doc(id).delete(); } catch (e) { toast("Não consegui excluir. Tente de novo em instantes."); throw e; }
 }
+/* Texto editado no lugar: grava enquanto digita (com pausa curta) e ao sair do campo, sem redesenhar a tela. */
+function textoVivo(id, campo) { let tm = null;
+  const gravar = v => { clearTimeout(tm); patch(id, { [campo]: v.trim() }, { silent: true }); };
+  return { oninput: e => { const v = e.target.value; clearTimeout(tm); tm = setTimeout(() => gravar(v), 400); }, onchange: e => gravar(e.target.value) }; }
 async function init() {
   const timer = setTimeout(() => { if (!loaded) { notice = "Os dados ainda não chegaram. Eles aparecem aqui assim que a conexão responder."; render(); } }, 10000);
   let db = null;
@@ -435,7 +450,9 @@ async function initSupabase() {
 async function loadRemote(silencioso) {
   const { data, error } = await sb.from("itens").select("id,tipo,ordem,dados");
   if (error) { if (!silencioso) { notice = "Não consegui abrir os dados do painel. Recarregue a página para tentar de novo."; loaded = true; render(); } return; }
-  items = new Map(data.map(r => [r.id, { ...(r.dados || {}), id: r.id, tipo: r.tipo, ordem: r.ordem == null ? undefined : Number(r.ordem) }]));
+  const novos = new Map(data.map(r => [r.id, { ...(r.dados || {}), id: r.id, tipo: r.tipo, ordem: r.ordem == null ? undefined : Number(r.ordem) }]));
+  for (const id of filas.keys()) { if (items.has(id)) novos.set(id, items.get(id)); else novos.delete(id); }
+  items = novos;
   notice = ""; loaded = true; $("hoje").textContent = $("hoje").textContent.split(" · ")[0] + " · " + user.email; render();
   if (!silencioso) importarLocal();
 }
@@ -643,8 +660,8 @@ function setConfig(campos) { const c = items.get("config") || { id: "config", ti
 async function moverTarefas(ids, dest) { const lista = dest.dataset.lista;
   for (let i = 0; i < ids.length; i++) { const t = items.get(ids[i]); if (!t) continue; const f = {}; if (t.ordem !== i) f.ordem = i; if (lista && t.lista !== lista) f.lista = lista; if (Object.keys(f).length) await patch(ids[i], f); } }
 function todoRow(t) {
-  const txt = h("input", { class: "txt", type: "text", value: t.titulo || "", placeholder: "Sem título", "aria-label": "Texto da tarefa",
-    onchange: e => patch(t.id, { titulo: e.target.value.trim() }), onkeydown: e => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { e.target.value = t.titulo || ""; e.target.blur(); } } });
+  const txt = h("input", { class: "txt", type: "text", value: t.titulo || "", placeholder: "Sem título", "aria-label": "Texto da tarefa", "data-foco": "t-" + t.id,
+    ...textoVivo(t.id, "titulo"), onkeydown: e => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { e.target.value = t.titulo || ""; e.target.blur(); } } });
   const abrir = e => openPop(e.currentTarget, popOpcoes(t, f => patch(t.id, f), [h("div", { class: "linha" },
     h("button", { class: "btn small text", type: "button", onclick: () => { closePop(); patch(t.id, { arquivada: !t.arquivada }); } }, t.arquivada ? "Desarquivar" : "Arquivar"),
     h("button", { class: "btn small danger", type: "button", onclick: ev => { const b = ev.currentTarget; if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Confirmar exclusão"; return; } closePop(); del(t.id).catch(() => {}); } }, "Excluir tarefa"))]));
@@ -669,7 +686,7 @@ function coluna(l) {
   const todas = list("tarefa").filter(t => t.lista === l.id), arq = todas.filter(t => t.arquivada);
   const ts = todas.filter(t => !t.arquivada).sort((a, b) => (a.feito ? 1 : 0) - (b.feito ? 1 : 0) || (a.ordem || 0) - (b.ordem || 0)), abertas = ts.filter(t => !t.feito).length;
   const titulo = h("input", { class: "col-title", type: "text", value: l.titulo || "", placeholder: "Nome da lista", "aria-label": "Nome da lista", "data-foco": "lista-" + l.id,
-    onchange: e => patch(l.id, { titulo: e.target.value.trim() }), onkeydown: e => { if (e.key === "Enter") e.target.blur(); } });
+    ...textoVivo(l.id, "titulo"), onkeydown: e => { if (e.key === "Enter") e.target.blur(); } });
   const excluir = h("button", { class: "mini danger btn", type: "button", "aria-label": "Excluir lista", title: "Excluir lista", style: "width:auto;padding:0 6px;font-size:12px", onclick: async e => { const b = e.currentTarget;
     if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Excluir lista e " + todas.length + (todas.length === 1 ? " tarefa?" : " tarefas?"); return; }
     for (const t of todas) await del(t.id).catch(() => {}); await del(l.id).catch(() => {}); } }, "×");
@@ -769,7 +786,11 @@ function render() {
   const main = $("main");
   if (!loaded) { main.replaceChildren(notice ? h("div", { class: "notice" }, notice) : h("p", { class: "empty" }, "Carregando…")); return; }
   if (sb && !user) { main.replaceChildren(notice ? h("div", { class: "notice" }, notice) : "", loginView()); return; }
+  const ae = document.activeElement, chave = ae && main.contains(ae) && ae.dataset && ae.dataset.foco;
+  const antes = chave && { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd };
   closePop(); main.replaceChildren(notice ? h("div", { class: "notice" }, notice) : "", VIEWS[tab]());
+  if (!foco && chave) { const el = main.querySelector("[data-foco=\"" + chave + "\"]");
+    if (el) { if (el.value !== antes.v) el.value = antes.v; el.focus(); try { el.setSelectionRange(antes.a, antes.b); } catch (e) {} } }
   if (foco) { const el = main.querySelector(foco); foco = null; if (el) { el.focus(); if (el.select && el.classList.contains("col-title")) el.select(); } }
 }
 function go(k) { tab = VIEWS[k] ? k : "visao"; try { if (location.hash !== "#" + tab) location.hash = tab; } catch (e) {} render(); window.scrollTo(0, 0); }

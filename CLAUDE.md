@@ -30,7 +30,11 @@ pontos de atenção dela e projetos para o 1:1), Prioridades, Time, Desenvolvime
 - `VIEWS`: uma função por aba, que devolve o DOM da tela. `render()` redesenha tudo a cada mudança.
 - `h(tag, attrs, ...filhos)`: único jeito de criar DOM. Texto do usuário entra sempre como nó de texto, nunca como HTML.
 - Dados: todos os registros ficam numa coleção `itens`, um documento por registro, com o campo `tipo`.
-  `put` / `patch` / `del` gravam; `init()` escolhe o armazenamento.
+  `put` / `patch` / `del` gravam; `init()` escolhe o armazenamento. No Supabase a gravação é otimista: a tela muda na
+  hora e a rede grava em fila por registro (`enfileirar`), desfazendo se falhar. `patch(id, campos, { silent: true })`
+  grava sem redesenhar; textos editados no lugar usam `textoVivo()` (grava ao digitar e ao sair do campo).
+  `render()` preserva o campo em foco que tenha `data-foco` (texto e cursor). Nunca gravar só depois da resposta da rede
+  e redesenhar: isso apagava o que estava sendo digitado.
 
 ## Armazenamento
 
