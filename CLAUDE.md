@@ -5,9 +5,10 @@ Painel pessoal de gestão do John (Marketing Manager, JBS). É só dele: separad
 
 ## O que é
 
-Um único `index.html` (HTML, CSS e JS inline, sem build e sem dependências). Seis abas:
-Visão geral (painel de pautas: listas de tarefas em modo lista ou quadro kanban), Áreas, a aba da gestora (nome configurável;
-pontos de atenção dela e projetos para o 1:1), Prioridades, Time, Desenvolvimento.
+Um único `index.html` (HTML, CSS e JS inline, sem build e sem dependências). Cinco abas:
+Visão geral (painel de pautas: listas de tarefas em modo lista ou quadro kanban, com a coluna Anotações e ideias à direita),
+Áreas, a aba da gestora (nome configurável; pontos de atenção dela e projetos para o 1:1), Time, Desenvolvimento.
+A aba Prioridades foi removida: o tipo `prioridade` ficou oculto do menu Novo e as que existem ainda aparecem nos cartões de área.
 
 ## Como o código está organizado
 
@@ -21,12 +22,16 @@ pontos de atenção dela e projetos para o 1:1), Prioridades, Time, Desenvolvime
   desenhado no próprio menu), prioridade, Arquivar e Excluir; clicar de novo na opção marcada desmarca. Tarefas arrastam
   dentro e entre blocos (`sortable` com `group`), blocos arrastam entre si. Concluídas vão para o fim do bloco;
   arquivadas (`arquivada: true`) somem e voltam pelo rodapé "Mostrar n arquivadas".
+- Anotações e ideias (`notas()`): tipo `nota` (`texto`, `criadoEm`), coluna à direita da Visão geral (abaixo das listas no
+  celular). "+ Adicionar" cria no topo e já foca; texto editado no lugar (`textoVivo`), altura automática, arrastar e
+  excluir em dois cliques.
 - `config`: registro único de ajustes (id fixo `config`, item "Ajustes…" no fim do menu Novo, sem excluir). Guarda o nome da
   gestora; `G()` devolve esse nome e os rótulos que o citam em `TIPOS` são funções, resolvidas por `tx()`.
   Padrão quando vazio: "Gestora". Nunca escrever o nome real no código. Guarda também `gaps` (um por linha):
   `gapsOpts()` junta os quatro padrão, os de Ajustes e qualquer valor já usado nas ações.
 - Ordenação por arrasto: `sortable(container, onDrop, {group, horizontal, zone})` arrasta pelo `.grip` (ponteiro, serve
-  para mouse e toque); `onDrop(ids, destino)`. `reordenar(ids)` grava `ordem` sequencial; `moverTarefas` troca também a lista. Edição direto na tabela: `inlineTexto` e `inlineData`.
+  para mouse e toque); `onDrop(ids, destino)`. `reordenar(ids)` grava `ordem` sequencial; `moverTarefas` troca também a lista. Os dois aplicam a nova ordem de uma vez
+  (gravações silenciosas e um único `render()`), sem esperar a rede entre um item e outro. Edição direto na tabela: `inlineTexto` e `inlineData`.
 - `VIEWS`: uma função por aba, que devolve o DOM da tela. `render()` redesenha tudo a cada mudança.
 - `h(tag, attrs, ...filhos)`: único jeito de criar DOM. Texto do usuário entra sempre como nó de texto, nunca como HTML.
 - Dados: todos os registros ficam numa coleção `itens`, um documento por registro, com o campo `tipo`.

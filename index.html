@@ -119,7 +119,7 @@ button.panel-head { border: 0; width: calc(100% + 2 * var(--card-pad)); text-ali
 .seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
 .stack { display: flex; flex-direction: column; gap: 20px; max-width: 760px; }
 .board { display: flex; gap: 16px; align-items: flex-start; overflow-x: auto; padding-bottom: 12px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scroll-snap-type: x proximity; }
-.board .col { flex: 0 0 300px; scroll-snap-align: start; }
+.board .col { flex: 0 0 300px; width: 300px; min-width: 0; scroll-snap-align: start; }
 .col { background: var(--canopy); border-radius: 18px; padding: 10px 12px 12px; }
 .col.dragging { opacity: .45; }
 .col-head { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
@@ -172,6 +172,27 @@ button.panel-head { border: 0; width: calc(100% + 2 * var(--card-pad)); text-ali
 .pop .linha { display: flex; gap: 6px; }
 .pop .linha .btn { flex: 1; justify-content: center; }
 .vazio { color: var(--fog); font-size: 14px; padding: 8px 4px; }
+.visao2 { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.visao2 .stack { max-width: none; }
+.visao2 .board { margin: 0; padding-left: 0; padding-right: 0; }
+.notas { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow: auto; overscroll-behavior: contain; background: var(--canopy); border-radius: 18px; padding: 10px 12px 12px; }
+.notas-head { display: flex; align-items: center; gap: 8px; padding: 4px 4px 8px 8px; }
+.notas-head h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; margin-right: auto; white-space: nowrap; text-wrap: nowrap; }
+.notas-head .btn { flex: none; }
+.notas-head .cnt { font-size: 13px; color: var(--fog); }
+.notas-list { display: flex; flex-direction: column; gap: 6px; }
+.nota { display: flex; gap: 4px; align-items: flex-start; background: var(--paper); border-radius: 10px; padding: 6px 6px 6px 4px; box-shadow: rgba(0,0,0,.05) 0 1px 2px; }
+.nota.dragging { opacity: .45; }
+.nota .grip { font-size: 13px; padding: 4px 2px; margin: 0; opacity: .5; }
+.nota-body { flex: 1; min-width: 0; }
+.nota-txt { display: block; width: 100%; border: 0; background: transparent; resize: none; overflow: hidden; padding: 3px 4px; font-size: 14px; line-height: 1.45; color: var(--ink); min-height: 28px; }
+.nota-txt::placeholder { color: var(--silver); }
+.nota-txt:focus { outline: 0; box-shadow: inset 0 -2px 0 var(--blue); }
+.nota time { display: block; font-size: 11px; color: var(--silver); padding: 0 4px; }
+.nota .mini { width: 24px; height: 24px; color: var(--silver); font-size: 14px; }
+.nota .mini:hover { color: var(--crit-text); }
+.nota .mini[data-arm] { width: auto; padding: 0 6px; font-size: 12px; color: var(--crit-text); background: var(--crit-soft); }
+@media (max-width: 760px) { .visao2 { grid-template-columns: 1fr; } .notas { position: static; max-height: none; } .visao2 .board { margin: 0 -16px; padding-left: 16px; padding-right: 16px; } }
 .arq-foot { margin-top: 8px; } .arq-foot > .btn { padding-left: 6px; padding-right: 6px; color: var(--fog); }
 .arq-list { margin-top: 6px; } .todo.arq { opacity: .6; } .todo.arq .grip { visibility: hidden; }
 @media (max-width: 760px) { .board .col { flex-basis: 84vw; } .stack { max-width: none; } .todo .grip { opacity: .4; } }
@@ -294,6 +315,7 @@ const TIPOS = {
   config: { nome: "Ajustes", novo: "Ajustes", titulo: "gestora", idFixo: "config", oculto: true, campos: [
     { k: "gestora", l: "Nome da gestora", t: "text", h: "Aparece no nome da aba, nos rótulos e na pauta do 1:1." },
     { k: "gaps", l: "Gaps adicionais do plano de ação", t: "area", h: "Um por linha. Visibilidade, Gestora, Tempo e priorização e Time já existem." } ] },
+  nota: { nome: "Anotação", novo: "Nova anotação", titulo: "texto", oculto: true, campos: [ { k: "texto", l: "Anotação", t: "area" } ] },
   lista: { nome: "Lista de pautas", novo: "Nova lista", titulo: "titulo", oculto: true, campos: [ { k: "titulo", l: "Título", t: "text" } ] },
   tarefa: { nome: "Tarefa", novo: "Nova tarefa", titulo: "titulo", oculto: true, campos: [
     { k: "titulo", l: "Tarefa", t: "text" }, { k: "prazo", l: "Prazo", t: "date" },
@@ -321,7 +343,7 @@ const TIPOS = {
     { k: "titulo", l: "Projeto", t: "text" },
     { k: "area", l: "Área", t: "areaRef" }, { k: "prazo", l: "Prazo", t: "date" },
     { k: "descricao", l: "Descrição", t: "area" } ] },
-  prioridade: { nome: "Prioridade", novo: "Nova prioridade", titulo: "titulo", campos: [
+  prioridade: { nome: "Prioridade", novo: "Nova prioridade", titulo: "titulo", oculto: true, campos: [
     { k: "titulo", l: "Prioridade", t: "text" },
     { k: "area", l: "Área", t: "areaRef" }, { k: "horizonte", l: "Horizonte", t: "select", o: HORIZ, d: "agora" },
     { k: "porque", l: "Por que é prioridade", t: "area" },
@@ -353,7 +375,7 @@ const TIPOS = {
     { k: "criterio", l: "Como sei que está feito", t: "area" },
     { k: "notas", l: "Notas", t: "area" } ] }
 };
-const TABS = [["visao","Visão geral"],["areas","Áreas"],["pan",G],["prioridades","Prioridades"],["time","Time"],["desenvolvimento","Desenvolvimento"]];
+const TABS = [["visao","Visão geral"],["areas","Áreas"],["pan",G],["time","Time"],["desenvolvimento","Desenvolvimento"]];
 
 /* ---------- Estado e armazenamento ---------- */
 let items = new Map(), loaded = false, col = null, local = false, notice = "", tab = "visao";
@@ -509,11 +531,7 @@ const projRow = (p, full) => row(p, { meta: [areaChip(p.area), saudeChip(p.saude
 const atRow = (a, full) => row(a, { check: "resolvido", checkLabel: "Marcar como endereçado", done: a.resolvido,
   meta: [areaChip(a.area), a.data && h("span", null, "desde " + fmtDate(a.data))],
   detail: full && kv([["Contexto", a.detalhe], ["O que estou fazendo", a.resposta]]) });
-const prioRow = (p, i, arr) => row(p, { check: "feito", checkLabel: "Marcar como concluída", done: p.feito, meta: [areaChip(p.area), p.porque && h("span", null, p.porque)],
-  tail: arr ? [h("button", { class: "mini", type: "button", "aria-label": "Subir", disabled: i === 0, onclick: () => swap(arr, i, i - 1) }, "↑"),
-    h("button", { class: "mini", type: "button", "aria-label": "Descer", disabled: i === arr.length - 1, onclick: () => swap(arr, i, i + 1) }, "↓")] : [] });
-async function swap(arr, i, j) { const a = arr[i], b = arr[j]; if (!a || !b) return; const oa = a.ordem || 0, ob = b.ordem || 0;
-  await patch(a.id, { ordem: ob === oa ? oa + (j > i ? 1 : -1) : ob }); await patch(b.id, { ordem: oa }); }
+const prioRow = p => row(p, { check: "feito", checkLabel: "Marcar como concluída", done: p.feito, meta: [areaChip(p.area), p.porque && h("span", null, p.porque)] });
 
 /* ---------- Arrastar para ordenar e edição inline ---------- */
 function sortable(container, onDrop, opts = {}) {
@@ -539,7 +557,7 @@ function sortable(container, onDrop, opts = {}) {
   });
   return container;
 }
-async function reordenar(ids) { for (let i = 0; i < ids.length; i++) { const it = items.get(ids[i]); if (it && it.ordem !== i) await patch(ids[i], { ordem: i }); } }
+function reordenar(ids) { ids.forEach((id, i) => { const it = items.get(id); if (it && it.ordem !== i) patch(id, { ordem: i }, { silent: true }); }); render(); }
 const grip = () => h("span", { class: "grip", title: "Arrastar para ordenar", "aria-hidden": "true" }, "⋮⋮");
 function inlineTexto(item, campo, cls) { /* Clique no texto vira caixa de edição; Enter ou sair salva, Esc cancela. */
   const el = h("button", { class: cls, type: "button", title: "Clique para editar" }, item[campo] || "(sem título)");
@@ -657,8 +675,9 @@ const dueChip = (t) => { if (!t.prazo) return null; const hoje = today(), cls = 
 const addState = {}, arqAbertas = new Set(); let foco = null;
 function modoVisao() { return (items.get("config") || {}).visaoModo === "quadro" ? "quadro" : "lista"; }
 function setConfig(campos) { const c = items.get("config") || { id: "config", tipo: "config" }; return put({ ...c, ...campos }).catch(() => {}); }
-async function moverTarefas(ids, dest) { const lista = dest.dataset.lista;
-  for (let i = 0; i < ids.length; i++) { const t = items.get(ids[i]); if (!t) continue; const f = {}; if (t.ordem !== i) f.ordem = i; if (lista && t.lista !== lista) f.lista = lista; if (Object.keys(f).length) await patch(ids[i], f); } }
+function moverTarefas(ids, dest) { const lista = dest.dataset.lista;
+  ids.forEach((id, i) => { const t = items.get(id); if (!t) return; const f = {}; if (t.ordem !== i) f.ordem = i; if (lista && t.lista !== lista) f.lista = lista;
+    if (Object.keys(f).length) patch(id, f, { silent: true }); }); render(); }
 function todoRow(t) {
   const txt = h("input", { class: "txt", type: "text", value: t.titulo || "", placeholder: "Sem título", "aria-label": "Texto da tarefa", "data-foco": "t-" + t.id,
     ...textoVivo(t.id, "titulo"), onkeydown: e => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { e.target.value = t.titulo || ""; e.target.blur(); } } });
@@ -701,6 +720,32 @@ function coluna(l) {
 }
 async function novaLista() { const id = "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   foco = "[data-foco=\"lista-" + id + "\"]"; await put({ id, tipo: "lista", titulo: "", ordem: Date.now(), criadoEm: new Date().toISOString() }).catch(() => {}); }
+/* ---------- Anotações e ideias (coluna à direita da Visão geral) ---------- */
+const ajustarAltura = el => { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
+function notaRow(n) {
+  const vivo = textoVivo(n.id, "texto");
+  const ta = h("textarea", { class: "nota-txt", rows: "1", placeholder: "Escreva uma ideia ou anotação…", "aria-label": "Anotação", "data-foco": "n-" + n.id,
+    oninput: e => { ajustarAltura(e.target); vivo.oninput(e); }, onchange: vivo.onchange,
+    onkeydown: e => { if (e.key === "Escape") e.target.blur(); } });
+  ta.value = n.texto || "";
+  const quando = n.criadoEm ? new Date(n.criadoEm) : null;
+  const excluir = h("button", { class: "mini", type: "button", "aria-label": "Excluir anotação", title: "Excluir", onclick: e => { const b = e.currentTarget;
+    if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Excluir?"; return; } del(n.id).catch(() => {}); } }, "×");
+  return h("div", { class: "nota", "data-id": n.id }, grip(),
+    h("div", { class: "nota-body" }, ta, quando && h("time", null, quando.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }))), excluir);
+}
+async function novaNota() {
+  const ns = list("nota"), menor = ns.length ? Math.min(...ns.map(n => n.ordem || 0)) : 0, id = "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  foco = "[data-foco=\"n-" + id + "\"]"; await put({ id, tipo: "nota", texto: "", ordem: menor - 1, criadoEm: new Date().toISOString() }).catch(() => {});
+}
+function notas() {
+  const ns = list("nota");
+  return h("aside", { class: "notas", "aria-label": "Anotações e ideias" },
+    h("div", { class: "notas-head" }, h("h2", null, "Anotações e ideias"), ns.length ? h("span", { class: "cnt num" }, ns.length) : null,
+      h("button", { class: "btn small", type: "button", onclick: novaNota }, "+ Adicionar")),
+    ns.length ? sortable(h("div", { class: "notas-list" }, ns.map(notaRow)), reordenar) : h("p", { class: "vazio" }, "Nada anotado ainda."));
+}
+
 function pautas() {
   const modo = modoVisao(), ls = list("lista");
   const seg = h("div", { class: "seg", role: "group", "aria-label": "Modo de exibição" }, ...[["lista", "Lista"], ["quadro", "Quadro"]].map(([k, n]) =>
@@ -708,7 +753,9 @@ function pautas() {
   const btnNova = h("button", { class: "nova-lista", type: "button", onclick: novaLista }, "+ Nova lista");
   const cont = sortable(h("div", { class: modo === "quadro" ? "board" : "stack" }, ls.map(coluna), btnNova), reordenar, { horizontal: modo === "quadro" });
   return h("div", null, h("div", { class: "pautas-top" }, seg),
-    ls.length ? cont : h("div", null, h("p", { class: "vazio" }, "Comece criando uma lista. Dentro dela você adiciona as tarefas."), cont));
+    h("div", { class: "visao2" },
+      ls.length ? cont : h("div", null, h("p", { class: "vazio" }, "Comece criando uma lista. Dentro dela você adiciona as tarefas."), cont),
+      notas()));
 }
 
 /* ---------- Telas ---------- */
@@ -742,14 +789,6 @@ const VIEWS = {
         panel("No próximo 1:1", "c-mint", levar.length, levar.map(p => projRow(p, true)), "Nenhum projeto marcado para o próximo 1:1."),
         resto.length ? h("div", { style: "margin-top:12px" }, panel("Fora desta pauta", "c-gray", resto.length, resto.map(p => projRow(p)), "")) : null));
   },
-  prioridades() {
-    const all = list("prioridade"), cls = { agora: "c-forest", proximo: "c-mint", depois: "c-gray" };
-    const feitas = all.filter(p => p.feito);
-    return block("Prioridades", "Poucas e em ordem. Use as setas para ordenar dentro de cada horizonte.", "prioridade",
-      h("div", { class: "grid" }, HORIZ.map(([k, nome]) => { const arr = all.filter(p => (p.horizonte || "agora") === k && !p.feito);
-        return panel(nome, cls[k], arr.length, arr.map((p, i) => prioRow(p, i, arr)), "Nada neste horizonte."); })),
-      feitas.length ? h("div", { style: "margin-top:20px" }, panel("Concluídas", "c-gray", feitas.length, feitas.map(p => prioRow(p)), "")) : null);
-  },
   time() {
     const ps = list("pessoa");
     return block("Time", "Perfil de cada pessoa, pontos fortes, pontos a desenvolver e comentários datados. Clique para abrir.", "pessoa",
@@ -781,7 +820,6 @@ function render() {
   montarMenu();
   $("tabs").replaceChildren(...TABS.map(([k, nome]) => { let n = "";
     if (k === "pan") n = list("atencao").filter(a => !a.resolvido).length || "";
-    if (k === "prioridades") n = list("prioridade").filter(p => p.horizonte === "agora" && !p.feito).length || "";
     return h("button", { class: "tab", role: "tab", type: "button", "aria-selected": String(tab === k), onclick: () => go(k) }, tx(nome), n !== "" && h("sup", { class: "num" }, n)); }));
   const main = $("main");
   if (!loaded) { main.replaceChildren(notice ? h("div", { class: "notice" }, notice) : h("p", { class: "empty" }, "Carregando…")); return; }
@@ -792,6 +830,7 @@ function render() {
   if (!foco && chave) { const el = main.querySelector("[data-foco=\"" + chave + "\"]");
     if (el) { if (el.value !== antes.v) el.value = antes.v; el.focus(); try { el.setSelectionRange(antes.a, antes.b); } catch (e) {} } }
   if (foco) { const el = main.querySelector(foco); foco = null; if (el) { el.focus(); if (el.select && el.classList.contains("col-title")) el.select(); } }
+  main.querySelectorAll(".nota-txt").forEach(ajustarAltura);
 }
 function go(k) { tab = VIEWS[k] ? k : "visao"; try { if (location.hash !== "#" + tab) location.hash = tab; } catch (e) {} render(); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", () => { const k = location.hash.slice(1); if (VIEWS[k] && k !== tab) { tab = k; render(); } });
