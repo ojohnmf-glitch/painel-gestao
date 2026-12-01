@@ -18,6 +18,9 @@ A aba Prioridades foi removida: o tipo `prioridade` ficou oculto do menu Novo e 
   Projetos da área (`iniRow`, `iniAddBox`): criados pelo campo "+ Adicionar projeto" no próprio cartão (Enter cria e
   mantém o foco), nome e descrição editados no lugar (`textoVivo`), prazo pelo menu de data (`popOpcoes` com `soData`),
   arrastar e excluir em dois cliques. Sem gaveta.
+  Projetos para o 1:1 na aba da gestora (`projItem`, `projAddBox`, `projPainel`): mesmo padrão, em dois painéis
+  ("No próximo 1:1" e "Fora desta pauta", cada um com seu campo de adicionar). Saúde e área por `selChip`, botão
+  "Levar ao 1:1" alterna o painel; Andamento, Próximo passo e "Preciso da gestora" são campos de texto no lugar.
   A gaveta de edição (`openDrawer`) é gerada a partir dele. Campo novo = uma linha em `campos`.
 - Painel de pautas (`pautas()`): tipos `lista` (bloco ou coluna, título editável no lugar) e `tarefa` (texto editável no
   lugar, `feito`, `prazo`, `prioridade` alta/media/baixa). O modo (`lista` ou `quadro`) fica em `config.visaoModo`.

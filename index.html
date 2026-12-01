@@ -229,6 +229,14 @@ textarea.inl { width: 100%; resize: vertical; min-height: 44px; font-weight: 600
 .ini-item .mini { width: 24px; height: 24px; color: var(--silver); font-size: 14px; }
 .ini-item .mini:hover { color: var(--crit-text); }
 .ini-item .mini[data-arm] { width: auto; padding: 0 6px; font-size: 12px; color: var(--crit-text); background: var(--crit-soft); }
+.pj-list { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.pj-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 2px 4px 6px; }
+.pj-f { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 6px; align-items: start; padding: 1px 0; }
+.pj-l { font-size: 12px; color: var(--fog); padding: 1px 4px 0; line-height: 1.45; }
+.pj-levar { border: 0; border-radius: 4px; padding: 0 8px; font-size: 13px; line-height: 1.5; background: var(--mist); color: var(--fog); }
+.pj-levar[aria-pressed="true"] { background: var(--blue-tint); color: var(--blue); font-weight: 600; }
+.pj-add { margin: 8px 0 6px; }
+@media (max-width: 520px) { .pj-f { grid-template-columns: 1fr; gap: 0; } }
 .ini-add { margin-top: 6px; } .ini-add .plus { border: 0; background: transparent; padding: 0; cursor: pointer; }
 .ini-head { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .ini-head .lbl { margin: 0; flex: 1; }
@@ -251,6 +259,7 @@ textarea.inl { width: 100%; resize: vertical; min-height: 44px; font-weight: 600
 .tbl .td.main .t:hover { border-color: var(--hairline); }
 .tbl .td::before { display: none; content: attr(data-l); font-size: 11px; font-weight: 600; color: var(--fog); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
 .sel { appearance: none; -webkit-appearance: none; border: 0; border-radius: 4px; padding: 0 20px 0 8px; font-size: 13px; line-height: 1.5; background: var(--mist) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235f666e' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 6px center; color: var(--ash); max-width: 100%; cursor: pointer; }
+.sel.ok { background-color: var(--ok-soft); color: var(--ok-text); } .sel.atencao { background-color: var(--warn-soft); color: var(--warn-text); } .sel.critico { background-color: var(--crit-soft); color: var(--crit-text); }
 .sel.alta, .sel.travada { background-color: var(--crit-soft); color: var(--crit-text); } .sel.media, .sel.andamento { background-color: var(--warn-soft); color: var(--warn-text); } .sel.baixa, .sel.feita { background-color: var(--ok-soft); color: var(--ok-text); }
 .prog { display: inline-flex; gap: 6px; align-items: center; }
 .prog .mini { border: 1px solid var(--hairline); font-weight: 700; }
@@ -793,6 +802,40 @@ function pautas() {
       notas()));
 }
 
+/* ---------- Projetos para o 1:1 (aba da gestora): criados e editados no próprio painel ---------- */
+const projAdd = {};
+function projItem(p) {
+  const tit = h("input", { class: "ini-tit", type: "text", value: p.titulo || "", placeholder: "Nome do projeto", "aria-label": "Nome do projeto", "data-foco": "pt-" + p.id,
+    ...textoVivo(p.id, "titulo"), onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); const d = e.target.closest(".ini-item").querySelector(".ini-desc"); if (d) d.focus(); } if (e.key === "Escape") e.target.blur(); } });
+  const campo = (k, rot) => { const vivo = textoVivo(p.id, k);
+    const ta = h("textarea", { class: "ini-desc", rows: "1", placeholder: "—", "aria-label": rot, "data-foco": "p" + k + "-" + p.id,
+      oninput: e => { ajustarAltura(e.target); vivo.oninput(e); }, onchange: vivo.onchange, onkeydown: e => { if (e.key === "Escape") e.target.blur(); } });
+    ta.value = p[k] || ""; return h("div", { class: "pj-f" }, h("span", { class: "pj-l" }, rot), ta); };
+  const areas = [["", "Sem área"], ...list("area").map(a => [a.id, a.nome || "(sem nome)"])];
+  const levar = h("button", { class: "pj-levar", type: "button", "aria-pressed": String(!!p.levar), onclick: () => patch(p.id, { levar: !p.levar }) }, p.levar ? "No próximo 1:1" : "Levar ao 1:1");
+  const excluir = h("button", { class: "mini", type: "button", "aria-label": "Excluir projeto", title: "Excluir", onclick: e => { const b = e.currentTarget;
+    if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Excluir?"; return; } del(p.id).catch(() => {}); } }, "×");
+  return h("div", { class: "ini-item", "data-id": p.id }, grip(),
+    h("div", { class: "ini-body" }, tit,
+      h("div", { class: "pj-meta" }, selChip(p, "saude", SAUDE, "Saúde"), selChip(p, "area", areas, "Área"), levar),
+      campo("andamento", "Andamento"), campo("proximo", "Próximo passo"), campo("pedido", "Preciso da " + G())),
+    excluir);
+}
+function projAddBox(levar) {
+  const chave = levar ? "sim" : "nao";
+  const criar = () => { const v = (projAdd[chave] || "").trim(); if (!v) { inp.focus(); return; } projAdd[chave] = ""; foco = "[data-foco=\"pa-" + chave + "\"]";
+    put({ id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), tipo: "projeto", titulo: v, area: "", saude: "ok", andamento: "", proximo: "", pedido: "", levar, ordem: Date.now(), criadoEm: new Date().toISOString() }).catch(() => {}); };
+  const inp = h("input", { class: "txt", type: "text", value: projAdd[chave] || "", placeholder: "Adicionar projeto", "aria-label": "Novo projeto", "data-foco": "pa-" + chave,
+    oninput: e => projAdd[chave] = e.target.value, onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); criar(); } } });
+  return h("div", { class: "add ini-add pj-add" }, h("button", { class: "plus", type: "button", "aria-label": "Adicionar projeto", onclick: criar }, "+"), inp);
+}
+function projPainel(titulo, cls, arr, levar) {
+  return h("div", { class: "panel " + cls },
+    h("div", { class: "panel-head" }, titulo, h("span", { class: "cnt num" }, arr.length)),
+    arr.length ? sortable(h("div", { class: "pj-list" }, arr.map(projItem)), reordenar) : null,
+    projAddBox(levar));
+}
+
 /* ---------- Telas ---------- */
 const VIEWS = {
   visao() { return pautas(); },
@@ -819,9 +862,9 @@ const VIEWS = {
       block("Pontos de atenção da " + G(), null, "atencao",
         panel("Em aberto", "c-sand", ab.length, ab.map(a => atRow(a, true)), "Nenhum ponto em aberto."),
         ok.length ? h("div", { style: "margin-top:12px" }, panel("Endereçados", "c-gray", ok.length, ok.map(a => atRow(a)), "")) : null),
-      block("Projetos para reportar no 1:1", null, "projeto",
-        panel("No próximo 1:1", "c-mint", levar.length, levar.map(p => projRow(p, true)), "Nenhum projeto marcado para o próximo 1:1."),
-        resto.length ? h("div", { style: "margin-top:12px" }, panel("Fora desta pauta", "c-gray", resto.length, resto.map(p => projRow(p)), "")) : null));
+      block("Projetos para reportar no 1:1", null, null,
+        projPainel("No próximo 1:1", "c-mint", levar, true),
+        h("div", { style: "margin-top:12px" }, projPainel("Fora desta pauta", "c-gray", resto, false))));
   },
   time() {
     const ps = list("pessoa");
