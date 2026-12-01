@@ -329,8 +329,8 @@ const G = () => String((items.get("config") || {}).gestora || "").trim() || "Ges
 const tx = v => typeof v === "function" ? v() : v;
 const TIPOS = {
   config: { nome: "Ajustes", novo: "Ajustes", titulo: "gestora", idFixo: "config", oculto: true, campos: [
-    { k: "gestora", l: "Nome da gestora", t: "text", h: "Aparece no nome da aba, nos rótulos e na pauta do 1:1." },
-    { k: "gaps", l: "Gaps adicionais do plano de ação", t: "area", h: "Um por linha. Visibilidade, Gestora, Tempo e priorização e Time já existem." } ] },
+    { k: "gestora", l: "Nome da gestora", t: "text" },
+    { k: "gaps", l: "Gaps adicionais do plano de ação", t: "area" } ] },
   nota: { nome: "Anotação", novo: "Nova anotação", titulo: "texto", oculto: true, campos: [ { k: "texto", l: "Anotação", t: "area" } ] },
   lista: { nome: "Lista de pautas", novo: "Nova lista", titulo: "titulo", oculto: true, campos: [ { k: "titulo", l: "Título", t: "text" } ] },
   tarefa: { nome: "Tarefa", novo: "Nova tarefa", titulo: "titulo", oculto: true, campos: [
@@ -339,7 +339,7 @@ const TIPOS = {
   area: { nome: "Área", novo: "Nova área", titulo: "nome", campos: [
     { k: "nome", l: "Nome da área", t: "text" },
     { k: "cor", l: "Cor", t: "select", o: CORES, d: "mint" }, { k: "saude", l: "Como está", t: "select", o: SAUDE, d: "ok" },
-    { k: "resumo", l: "Leitura do momento", t: "area", h: "Em duas ou três linhas: o que está acontecendo na área." },
+    { k: "resumo", l: "Leitura do momento", t: "area" },
     { k: "destaques", l: "Destaques e avanços", t: "area" },
     { k: "riscos", l: "Riscos e pendências", t: "area" } ] },
   atencao: { nome: () => "Ponto de atenção da " + G(), novo: () => "Novo ponto de atenção da " + G(), titulo: "titulo", campos: [
@@ -353,7 +353,7 @@ const TIPOS = {
     { k: "area", l: "Área", t: "areaRef" }, { k: "saude", l: "Saúde", t: "select", o: SAUDE, d: "ok" },
     { k: "andamento", l: "Andamento para reportar", t: "area" },
     { k: "proximo", l: "Próximo passo", t: "area" },
-    { k: "pedido", l: () => "O que preciso da " + G(), t: "area", h: "Decisão, aprovação, destrave ou só ciência." },
+    { k: "pedido", l: () => "O que preciso da " + G(), t: "area" },
     { k: "levar", l: "Levar no próximo 1:1", t: "check", d: true } ] },
   iniciativa: { nome: "Projeto da área", novo: "Novo projeto da área", titulo: "titulo", campos: [
     { k: "titulo", l: "Projeto", t: "text" },
@@ -367,13 +367,13 @@ const TIPOS = {
   pessoa: { nome: "Pessoa do time", novo: "Nova pessoa do time", titulo: "nome", campos: [
     { k: "nome", l: "Nome", t: "text" },
     { k: "cargo", l: "Cargo", t: "text" }, { k: "frentes", l: "Frentes que toca", t: "text" },
-    { k: "perfil", l: "Perfil", t: "area", h: "Como trabalha, o que motiva, como prefere receber feedback." },
+    { k: "perfil", l: "Perfil", t: "area" },
     { k: "fortes", l: "Pontos fortes", t: "area" },
     { k: "desenvolver", l: "Pontos a desenvolver", t: "area" },
     { k: "pauta", l: "Para o próximo 1:1 com a pessoa", t: "area" },
     { k: "comentarios", l: "Comentários", t: "log" } ] },
   avaliacao: { nome: "Avaliação", novo: "Nova avaliação", titulo: "ciclo", campos: [
-    { k: "ciclo", l: "Ciclo ou fonte", t: "text", h: () => "Ex.: Avaliação anual 2026, feedback da " + G() + " em outubro." },
+    { k: "ciclo", l: "Ciclo ou fonte", t: "text" },
     { k: "resumo", l: "Resumo", t: "area" },
     { k: "fortes", l: "O que foi reconhecido", t: "area" },
     { k: "desenvolver", l: "O que foi apontado para desenvolver", t: "area" } ] },
@@ -384,10 +384,10 @@ const TIPOS = {
     { k: "evidencia", l: "Evidências e avanços", t: "area" } ] },
   acaodev: { nome: "Ação do plano de desenvolvimento", novo: "Nova ação", titulo: "acao", campos: [
     { k: "acao", l: "O que fazer", t: "text" },
-    { k: "gap", l: "Gap", t: "select", o: gapsOpts, d: "visibilidade", h: "Novos gaps são cadastrados em Ajustes." }, { k: "prioridade", l: "Prioridade", t: "select", o: PRIO, d: "media" },
+    { k: "gap", l: "Gap", t: "select", o: gapsOpts, d: "visibilidade" }, { k: "prioridade", l: "Prioridade", t: "select", o: PRIO, d: "media" },
     { k: "status", l: "Status", t: "select", o: STATUS_ACAO, d: "nao" }, { k: "prazo", l: "Prazo", t: "date" },
     { k: "cadencia", l: "Cadência", t: "select", o: CADENCIA, d: "unica" }, { k: "envolvidos", l: "Envolvidos", t: "text" },
-    { k: "progFeito", l: "Semanas cumpridas", t: "num", h: "Só para ações semanais." }, { k: "progTotal", l: "Total de semanas", t: "num" },
+    { k: "progFeito", l: "Semanas cumpridas", t: "num" }, { k: "progTotal", l: "Total de semanas", t: "num" },
     { k: "criterio", l: "Como sei que está feito", t: "area" },
     { k: "notas", l: "Notas", t: "area" } ] }
 };
@@ -789,7 +789,7 @@ function pautas() {
   const cont = sortable(h("div", { class: modo === "quadro" ? "board" : "stack" }, ls.map(coluna), btnNova), reordenar, { horizontal: modo === "quadro" });
   return h("div", null, h("div", { class: "pautas-top" }, seg),
     h("div", { class: "visao2" },
-      ls.length ? cont : h("div", null, h("p", { class: "vazio" }, "Comece criando uma lista. Dentro dela você adiciona as tarefas."), cont),
+      cont,
       notas()));
 }
 
@@ -798,13 +798,12 @@ const VIEWS = {
   visao() { return pautas(); },
   areas() {
     const areas = list("area");
-    return block("Visão por área", "Leitura do momento, destaques e riscos de cada área, com os projetos, pontos da " + G() + " e prioridades ligados a ela.", "area",
+    return block("Visão por área", null, "area",
       areas.length ? h("div", { class: "grid" }, areas.map(a => {
         const pr = list("projeto").filter(p => p.area === a.id), at = list("atencao").filter(x => x.area === a.id && !x.resolvido), pri = list("prioridade").filter(x => x.area === a.id && !x.feito), ini = list("iniciativa").filter(x => x.area === a.id);
         return h("div", { class: "panel c-" + (a.cor || "gray") },
           h("button", { class: "panel-head", type: "button", onclick: () => openDrawer("area", a) }, h("span", { class: "dot " + (a.saude || "") }), a.nome, h("span", { class: "cnt" }, lbl(SAUDE, a.saude) + " · editar")),
           kv([["Leitura do momento", a.resumo], ["Destaques", a.destaques], ["Riscos e pendências", a.riscos]]),
-          !(a.resumo || a.destaques || a.riscos) && h("p", { class: "empty" }, "Clique na faixa para registrar a leitura da área."),
           h("div", { class: "ini-head" }, h("div", { class: "lbl" }, "Projetos da área" + (ini.length ? " (" + ini.length + ")" : ""))),
           ini.length ? sortable(h("div", { class: "ini" }, ini.map(iniRow)), reordenar) : null,
           iniAddBox(a),
@@ -817,16 +816,16 @@ const VIEWS = {
     const at = list("atencao"), ab = at.filter(a => !a.resolvido), ok = at.filter(a => a.resolvido), proj = list("projeto");
     const levar = proj.filter(p => p.levar), resto = proj.filter(p => !p.levar);
     return h("div", null,
-      block("Pontos de atenção da " + G(), "O que ela apontou e o que você está fazendo a respeito. Marque quando estiver endereçado.", "atencao",
+      block("Pontos de atenção da " + G(), null, "atencao",
         panel("Em aberto", "c-sand", ab.length, ab.map(a => atRow(a, true)), "Nenhum ponto em aberto."),
         ok.length ? h("div", { style: "margin-top:12px" }, panel("Endereçados", "c-gray", ok.length, ok.map(a => atRow(a)), "")) : null),
-      block("Projetos para reportar no 1:1", "Andamento, próximo passo e o que você precisa dela. Marque Levar no próximo 1:1 para destacar.", "projeto",
+      block("Projetos para reportar no 1:1", null, "projeto",
         panel("No próximo 1:1", "c-mint", levar.length, levar.map(p => projRow(p, true)), "Nenhum projeto marcado para o próximo 1:1."),
         resto.length ? h("div", { style: "margin-top:12px" }, panel("Fora desta pauta", "c-gray", resto.length, resto.map(p => projRow(p)), "")) : null));
   },
   time() {
     const ps = list("pessoa");
-    return block("Time", "Perfil de cada pessoa, pontos fortes, pontos a desenvolver e comentários datados. Clique para abrir.", "pessoa",
+    return block("Time", null, "pessoa",
       ps.length ? h("div", { class: "grid" }, ps.map(p => { const c = Array.isArray(p.comentarios) ? p.comentarios : [];
         return h("button", { class: "person", type: "button", onclick: () => openDrawer("pessoa", p) },
           h("div", { class: "who" }, h("div", { class: "avatar", "aria-hidden": "true" }, (p.nome || "?").trim().charAt(0).toUpperCase()),
@@ -840,11 +839,11 @@ const VIEWS = {
     const av = list("avaliacao"), dp = list("devponto");
     return h("div", null,
       planoAcao(),
-      block("Pontos principais a desenvolver", "O que você precisa trabalhar, com ação concreta e prazo.", "devponto",
+      block("Pontos principais a desenvolver", null, "devponto",
         panel(null, "plain", 0, dp.map(d => row(d, { saude: false, done: d.status === "feito",
           meta: [h("span", { class: "chip " + (d.status === "feito" ? "ok" : d.status === "andamento" ? "atencao" : "") }, lbl(TIPOS.devponto.campos[3].o, d.status || "aberto")), d.prazo && h("span", null, "prazo " + fmtDate(d.prazo))],
           detail: kv([["Ação", d.acao], ["Evidências", d.evidencia]]) })), "Nenhum ponto registrado ainda.")),
-      block("Resumo das avaliações", "Um cartão por ciclo ou fonte de feedback.", "avaliacao",
+      block("Resumo das avaliações", null, "avaliacao",
         av.length ? h("div", { class: "grid" }, av.map(a => h("div", { class: "panel c-lav" },
           h("button", { class: "panel-head", type: "button", onclick: () => openDrawer("avaliacao", a) }, a.ciclo || "(sem título)", h("span", { class: "cnt" }, "editar")),
           kv([["Resumo", a.resumo], ["Reconhecido", a.fortes], ["A desenvolver", a.desenvolver]])))) : h("p", { class: "empty" }, "Nenhuma avaliação registrada ainda.")));
@@ -888,7 +887,7 @@ function openDrawer(tipo, item, preset) {
             h("button", { class: "mini", type: "button", "aria-label": "Remover comentário", onclick: () => { draft[c.k].splice(i, 1); paint(); } }, "×"))).reverse(),
           h("div", { class: "add" }, ta, h("button", { class: "btn small", type: "button", onclick: () => { const v = ta.value.trim(); if (v) { draft[c.k].push({ d: today(), t: v }); paint(); } } }, "Registrar"))); };
       paint(); box.pending = () => { const ta = box.querySelector("textarea"), v = ta && ta.value.trim(); if (v) draft[c.k].push({ d: today(), t: v }); };
-      return h("div", { class: "field", "data-log": "1" }, h("span", { class: "flabel" }, tx(c.l)), h("span", { class: "help" }, "Cada comentário fica com a data do registro. Salve para guardar."), box);
+      return h("div", { class: "field", "data-log": "1" }, h("span", { class: "flabel" }, tx(c.l)), box);
     }
     let input;
     if (c.t === "select" || c.t === "areaRef") { const opts = c.t === "areaRef" ? [["", "Sem área"], ...list("area").map(a => [a.id, a.nome])] : tx(c.o);

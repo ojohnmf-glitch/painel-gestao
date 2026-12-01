@@ -66,6 +66,8 @@ A aba Prioridades foi removida: o tipo `prioridade` ficou oculto do menu Novo e 
 - Visual: mesma linguagem do Painel de Pautas. Tokens no `:root`; faixas de cor por área (`.c-lime`, `.c-mint`,
   `.c-lav`, `.c-forest`, `.c-sand`, `.c-gray`); cartões de raio 22px; um único verde de ação; tema claro apenas.
 - Sem `alert` / `confirm` / `prompt`: exclusão é em dois cliques no próprio botão.
+- Sem textos explicativos na interface: nada de subtítulos de seção, ajudas em campos ou frases de instrução.
+  Só títulos, rótulos curtos e mensagens de estado (ex.: "Nenhum ponto em aberto.").
 
 ## Testar
 
