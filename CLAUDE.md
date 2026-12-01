@@ -73,3 +73,8 @@ A aba Prioridades foi removida: o tipo `prioridade` ficou oculto do menu Novo e 
 
 Abrir `index.html` direto no navegador (cai no modo local). Checagem rápida de sintaxe:
 extrair o `<script>` e rodar `node --check`.
+
+## Fluxo
+
+Depois de testar, fazer merge em `main` e publicar direto, sem pedir confirmação (autorizado pelo John).
+Acompanhar o deploy do GitHub Pages até concluir; se falhar por erro do GitHub, refazer.
