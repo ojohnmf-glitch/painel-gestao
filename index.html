@@ -128,14 +128,15 @@ button.panel-head { border: 0; width: calc(100% + 2 * var(--card-pad)); text-ali
 .col-title:hover { border-color: var(--hairline); } .col-title:focus { outline: 2px solid var(--blue); outline-offset: 0; background: var(--paper); }
 .col-head .cnt { font-size: 13px; color: var(--fog); padding: 0 6px; }
 .todos { display: flex; flex-direction: column; gap: 6px; min-height: 36px; }
-.todo { display: flex; align-items: center; gap: 8px; background: var(--paper); border-radius: 10px; padding: 6px 8px 6px 6px; box-shadow: rgba(0,0,0,.05) 0 1px 2px; }
+.todo { display: flex; align-items: flex-start; gap: 8px; background: var(--paper); border-radius: 10px; padding: 6px 8px 6px 6px; box-shadow: rgba(0,0,0,.05) 0 1px 2px; }
 .todo.dragging { opacity: .45; }
 .todo.p-alta { background: #fff5f5; } .todo.p-media { background: #fffaea; } .todo.p-baixa { background: #f1f6ff; }
-.todo .grip { font-size: 13px; padding: 2px 2px; margin: 0; opacity: .55; }
+.todo .grip { font-size: 13px; padding: 2px 2px; margin: 4px 0 0; opacity: .55; }
+.todo > input[type=checkbox] { margin-top: 5px; } .todo > .flag, .todo > .due { margin-top: 6px; } .todo > .due { line-height: 1.3; }
 .todo input[type=checkbox], .ini-item input[type=checkbox] { width: 18px; height: 18px; margin: 0; flex: none; border-radius: 50%; appearance: none; -webkit-appearance: none; border: 1.5px solid var(--silver); background: var(--paper); cursor: pointer; display: grid; place-items: center; }
 .todo input[type=checkbox]:checked, .ini-item input[type=checkbox]:checked { background: var(--primary); border-color: var(--primary); }
 .todo input[type=checkbox]:checked::after, .ini-item input[type=checkbox]:checked::after { content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
-.todo .txt { flex: 1; min-width: 0; border: 0; background: transparent; padding: 3px 4px; font-size: 15px; color: var(--ink); margin: 0; white-space: normal; }
+.todo .txt { flex: 1; min-width: 0; border: 0; background: transparent; padding: 3px 4px; font-size: 15px; line-height: 1.45; color: var(--ink); margin: 0; display: block; resize: none; overflow: hidden; overflow-wrap: anywhere; }
 .todo .txt::placeholder { color: var(--silver); }
 .todo .txt:focus { outline: 0; box-shadow: inset 0 -2px 0 var(--blue); }
 .todo.feita .txt { text-decoration: line-through; color: var(--fog); }
@@ -181,10 +182,23 @@ button.panel-head { border: 0; width: calc(100% + 2 * var(--card-pad)); text-ali
 .notas-head .btn { flex: none; }
 .notas-head .cnt { font-size: 13px; color: var(--fog); }
 .notas-list { display: flex; flex-direction: column; gap: 6px; }
-.nota { display: flex; gap: 4px; align-items: flex-start; background: var(--paper); border-radius: 10px; padding: 6px 6px 6px 4px; box-shadow: rgba(0,0,0,.05) 0 1px 2px; }
+.nota { display: flex; gap: 4px; align-items: flex-start; background: var(--nc, var(--paper)); border-radius: 10px; padding: 6px 6px 6px 4px; box-shadow: rgba(0,0,0,.05) 0 1px 2px; }
 .nota.dragging { opacity: .45; }
-.nota .grip { font-size: 13px; padding: 4px 2px; margin: 0; opacity: .5; }
+.nota .grip { font-size: 14px; padding: 4px 3px; margin: 0; opacity: .7; }
+.nota .grip:hover { opacity: 1; }
+.nota-ed { display: block; width: 100%; padding: 3px 4px; font-size: 14px; line-height: 1.45; color: var(--ink); min-height: 28px; overflow-wrap: anywhere; white-space: pre-wrap; border-radius: 4px; cursor: text; }
+.nota-ed:empty::before { content: attr(data-ph); color: var(--silver); pointer-events: none; }
+.nota-ed:focus { outline: 0; box-shadow: inset 0 -2px 0 var(--blue); }
+.nota-bar { display: none; align-items: center; gap: 1px; padding: 4px 0 2px; flex-wrap: wrap; }
+.nota:focus-within .nota-bar { display: flex; }
+.nota-bar button { border: 0; background: transparent; border-radius: 6px; min-width: 24px; height: 24px; padding: 0 4px; font-size: 14px; color: var(--ash); }
+.nota-bar button:hover, .nota-bar button[aria-pressed="true"] { background: rgba(0,0,0,.07); color: var(--ink); }
+.nota-bar .sep { width: 1px; height: 16px; background: var(--hairline); margin: 0 2px; }
+.nota-bar .cor { min-width: 16px; width: 16px; height: 16px; padding: 0; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); margin: 0 1px; }
+.nota-bar .cor[aria-pressed="true"] { outline: 2px solid var(--blue); outline-offset: 1px; }
 .nota-body { flex: 1; min-width: 0; }
+.nota[data-cor="amarelo"] { --nc: #fff6c9; } .nota[data-cor="verde"] { --nc: #e3f5e7; } .nota[data-cor="azul"] { --nc: #e6f0ff; }
+.nota[data-cor="rosa"] { --nc: #fde7ef; } .nota[data-cor="lilas"] { --nc: #ece9fb; }
 .nota-txt { display: block; width: 100%; border: 0; background: transparent; resize: none; overflow: hidden; padding: 3px 4px; font-size: 14px; line-height: 1.45; color: var(--ink); min-height: 28px; }
 .nota-txt::placeholder { color: var(--silver); }
 .nota-txt:focus { outline: 0; box-shadow: inset 0 -2px 0 var(--blue); }
@@ -432,7 +446,7 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = fals
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify([...items.values()])); } catch (e) {} }
 /* No Supabase a tela muda na hora e a rede grava depois, em fila por registro (a ordem das gravações se mantém).
    Assim nenhuma resposta atrasada redesenha a tela por cima do que está sendo digitado. Se falhar, desfaz. */
-const filas = new Map();
+const filas = new Map(), versoes = new Map(); /* versoes: só a gravação mais recente de cada registro vai à rede */
 function enfileirar(id, fn) {
   const prox = (filas.get(id) || Promise.resolve()).then(fn, fn), marca = prox.catch(() => {});
   filas.set(id, marca); marca.then(() => { if (filas.get(id) === marca) filas.delete(id); }); return prox;
@@ -442,7 +456,8 @@ async function put(item, opts = {}) {
   if (local) { items.set(id, item); saveLocal(); if (!opts.silent) render(); return; }
   if (sb) { const prev = items.get(id), { tipo, ordem, ...dados } = data;
     items.set(id, item); if (!opts.silent) render();
-    let error = null; try { ({ error } = await enfileirar(id, () => sb.from("itens").upsert({ id, tipo, ordem: ordem == null ? null : Math.round(ordem), dados }))); } catch (e) { error = e; }
+    const v = (versoes.get(id) || 0) + 1; versoes.set(id, v);
+    let error = null; try { ({ error } = await enfileirar(id, () => versoes.get(id) !== v ? { error: null } : sb.from("itens").upsert({ id, tipo, ordem: ordem == null ? null : Math.round(ordem), dados }))); } catch (e) { error = e; }
     if (error) { if (items.get(id) === item) { prev ? items.set(id, prev) : items.delete(id); render(); } toast("Não consegui salvar. Tente de novo em instantes."); throw error; }
     return; }
   try { await col.doc(id).set(data); } catch (e) { toast("Não consegui salvar. Tente de novo em instantes."); throw e; }
@@ -725,8 +740,10 @@ function moverTarefas(ids, dest) { const lista = dest.dataset.lista;
   ids.forEach((id, i) => { const t = items.get(id); if (!t) return; const f = {}; if (t.ordem !== i) f.ordem = i; if (lista && t.lista !== lista) f.lista = lista;
     if (Object.keys(f).length) patch(id, f, { silent: true }); }); render(); }
 function todoRow(t) {
-  const txt = h("input", { class: "txt", type: "text", value: t.titulo || "", placeholder: "Sem título", "aria-label": "Texto da tarefa", "data-foco": "t-" + t.id,
-    ...textoVivo(t.id, "titulo"), onkeydown: e => { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { e.target.value = t.titulo || ""; e.target.blur(); } } });
+  const vivoT = textoVivo(t.id, "titulo");
+  const txt = h("textarea", { class: "txt", rows: "1", value: t.titulo || "", placeholder: "Sem título", "aria-label": "Texto da tarefa", "data-foco": "t-" + t.id,
+    oninput: e => { ajustarAltura(e.target); vivoT.oninput(e); }, onchange: vivoT.onchange,
+    onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } if (e.key === "Escape") { e.target.value = t.titulo || ""; ajustarAltura(e.target); e.target.blur(); } } });
   const abrir = e => openPop(e.currentTarget, popOpcoes(t, f => patch(t.id, f), [h("div", { class: "linha" },
     h("button", { class: "btn small text", type: "button", onclick: () => { closePop(); patch(t.id, { arquivada: !t.arquivada }); } }, t.arquivada ? "Desarquivar" : "Arquivar"),
     h("button", { class: "btn small danger", type: "button", onclick: ev => { const b = ev.currentTarget; if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Confirmar exclusão"; return; } closePop(); del(t.id).catch(() => {}); } }, "Excluir tarefa"))]));
@@ -768,17 +785,62 @@ async function novaLista() { const id = "i" + Date.now().toString(36) + Math.ran
   foco = "[data-foco=\"lista-" + id + "\"]"; await put({ id, tipo: "lista", titulo: "", ordem: Date.now(), criadoEm: new Date().toISOString() }).catch(() => {}); }
 /* ---------- Anotações e ideias (coluna à direita da Visão geral) ---------- */
 const ajustarAltura = el => { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; };
+/* Texto com formatação guardado como trechos {t, b, i, u}; nunca como HTML. Na tela vira nós de texto dentro de b/i/u. */
+const CORES_NOTA = [["", "Branco", "#ffffff"], ["amarelo", "Amarelo", "#fff6c9"], ["verde", "Verde", "#e3f5e7"], ["azul", "Azul", "#e6f0ff"], ["rosa", "Rosa", "#fde7ef"], ["lilas", "Lilás", "#ece9fb"]];
+function trechosDoEditor(root) {
+  const out = [], push = (t, f) => { if (!t) return; const u = out[out.length - 1];
+    if (u && u.b === f.b && u.i === f.i && u.u === f.u) u.t += t; else out.push({ t, b: f.b, i: f.i, u: f.u }); };
+  const fim = () => { const u = out[out.length - 1]; return !u || u.t.endsWith("\n"); };
+  const walk = (node, f) => { for (const c of node.childNodes) {
+    if (c.nodeType === 3) { push(c.nodeValue.replace(/\u00a0/g, " "), f); continue; }
+    if (c.nodeType !== 1) continue;
+    const tag = c.tagName, st = c.style || {};
+    if (tag === "BR") { push("\n", f); continue; }
+    const bloco = tag === "DIV" || tag === "P"; if (bloco && !fim()) push("\n", f);
+    walk(c, { b: f.b || tag === "B" || tag === "STRONG" || st.fontWeight === "bold" || Number(st.fontWeight) >= 600,
+      i: f.i || tag === "I" || tag === "EM" || st.fontStyle === "italic",
+      u: f.u || tag === "U" || /underline/.test(st.textDecoration || "") || /underline/.test(st.textDecorationLine || "") }); } };
+  walk(root, { b: false, i: false, u: false });
+  while (out.length && /^\n*$/.test(out[out.length - 1].t)) out.pop();
+  if (out.length) out[out.length - 1].t = out[out.length - 1].t.replace(/\n+$/, "");
+  return out.map(r => { const o = { t: r.t }; if (r.b) o.b = 1; if (r.i) o.i = 1; if (r.u) o.u = 1; return o; });
+}
+function nosDosTrechos(trechos) {
+  const nos = [];
+  trechos.forEach(r => String(r.t).split("\n").forEach((parte, k) => {
+    if (k > 0) nos.push(h("br"));
+    if (!parte) return;
+    let n = document.createTextNode(parte);
+    if (r.u) n = h("u", null, n); if (r.i) n = h("i", null, n); if (r.b) n = h("b", null, n);
+    nos.push(n); }));
+  return nos;
+}
 function notaRow(n) {
-  const vivo = textoVivo(n.id, "texto");
-  const ta = h("textarea", { class: "nota-txt", rows: "1", placeholder: "Escreva uma ideia ou anotação…", "aria-label": "Anotação", "data-foco": "n-" + n.id,
-    oninput: e => { ajustarAltura(e.target); vivo.oninput(e); }, onchange: vivo.onchange,
-    onkeydown: e => { if (e.key === "Escape") e.target.blur(); } });
-  ta.value = n.texto || "";
+  let tm = null;
+  const salvar = () => { clearTimeout(tm); const tr = trechosDoEditor(ed);
+    patch(n.id, { trechos: tr, texto: tr.map(r => r.t).join("") }, { silent: true }); };
+  const ed = h("div", { class: "nota-ed", contenteditable: "true", role: "textbox", "aria-multiline": "true", "aria-label": "Anotação",
+    "data-ph": "Escreva uma ideia ou anotação…", "data-foco": "n-" + n.id,
+    oninput: () => { if (ed.innerHTML === "<br>") ed.replaceChildren(); clearTimeout(tm); tm = setTimeout(salvar, 400); estado(); },
+    onblur: salvar, onkeyup: () => estado(), onmouseup: () => estado(),
+    onkeydown: e => { if (e.key === "Escape") ed.blur(); },
+    onpaste: e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text/plain"); document.execCommand("insertText", false, t); } },
+    ...(Array.isArray(n.trechos) ? nosDosTrechos(n.trechos) : nosDosTrechos([{ t: n.texto || "" }])));
+  const fmt = (cmd, rot, label, estilo) => h("button", { type: "button", "data-cmd": cmd, "aria-label": label, title: label, "aria-pressed": "false", style: estilo,
+    onmousedown: e => e.preventDefault(), onclick: () => { ed.focus(); document.execCommand(cmd); estado(); salvar(); } }, rot);
+  const estado = () => bar.querySelectorAll("[data-cmd]").forEach(b => { let on = false; try { on = document.queryCommandState(b.dataset.cmd); } catch (e) {} b.setAttribute("aria-pressed", String(!!on)); });
+  const card = h("div", { class: "nota", "data-id": n.id, "data-cor": n.cor || "" });
+  const cores = CORES_NOTA.map(([k, nome, hex]) => h("button", { class: "cor", type: "button", "aria-label": "Fundo " + nome, title: nome, "aria-pressed": String((n.cor || "") === k), style: "background:" + hex,
+    onmousedown: e => e.preventDefault(), onclick: e => { card.dataset.cor = k; bar.querySelectorAll(".cor").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+      patch(n.id, { cor: k }, { silent: true }); } }));
+  const bar = h("div", { class: "nota-bar", role: "toolbar", "aria-label": "Formatação" },
+    fmt("bold", h("b", null, "B"), "Negrito"), fmt("italic", h("i", null, "I"), "Itálico"), fmt("underline", h("u", null, "U"), "Sublinhado"),
+    h("span", { class: "sep", "aria-hidden": "true" }), ...cores);
   const quando = n.criadoEm ? new Date(n.criadoEm) : null;
   const excluir = h("button", { class: "mini", type: "button", "aria-label": "Excluir anotação", title: "Excluir", onclick: e => { const b = e.currentTarget;
     if (!b.dataset.arm) { b.dataset.arm = "1"; b.textContent = "Excluir?"; return; } del(n.id).catch(() => {}); } }, "×");
-  return h("div", { class: "nota", "data-id": n.id }, grip(),
-    h("div", { class: "nota-body" }, ta, quando && h("time", null, quando.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }))), excluir);
+  card.append(grip(), h("div", { class: "nota-body" }, ed, bar, quando && h("time", null, quando.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }))), excluir);
+  return card;
 }
 async function novaNota() {
   const ns = list("nota"), menor = ns.length ? Math.min(...ns.map(n => n.ordem || 0)) : 0, id = "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -937,12 +999,15 @@ function render() {
   if (!loaded) { main.replaceChildren(notice ? h("div", { class: "notice" }, notice) : h("p", { class: "empty" }, "Carregando…")); return; }
   if (sb && !user) { main.replaceChildren(notice ? h("div", { class: "notice" }, notice) : "", loginView()); return; }
   const ae = document.activeElement, chave = ae && main.contains(ae) && ae.dataset && ae.dataset.foco;
-  const antes = chave && { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd };
+  const editavel = chave && ae.isContentEditable, sel = window.getSelection(), faixa = editavel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+  const antes = chave && !editavel && { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd };
   closePop(); main.replaceChildren(notice ? h("div", { class: "notice" }, notice) : "", VIEWS[tab]());
   if (!foco && chave) { const el = main.querySelector("[data-foco=\"" + chave + "\"]");
-    if (el) { if (el.value !== antes.v) el.value = antes.v; el.focus(); try { el.setSelectionRange(antes.a, antes.b); } catch (e) {} } }
+    if (el && editavel) { const velho = ae.closest("[data-id]"), novo = el.closest("[data-id]"); if (velho && novo) novo.replaceWith(velho); else el.replaceWith(ae);
+      ae.focus(); if (faixa) { sel.removeAllRanges(); sel.addRange(faixa); } }
+    else if (el) { if (el.value !== antes.v) el.value = antes.v; el.focus(); try { el.setSelectionRange(antes.a, antes.b); } catch (e) {} } }
   if (foco) { const el = main.querySelector(foco); foco = null; if (el) { el.focus(); if (el.select && el.classList.contains("col-title")) el.select(); } }
-  main.querySelectorAll(".nota-txt, .ini-desc").forEach(ajustarAltura);
+  main.querySelectorAll(".ini-desc, .todo .txt").forEach(ajustarAltura);
 }
 function go(k) { tab = VIEWS[k] ? k : "visao"; try { if (location.hash !== "#" + tab) location.hash = tab; } catch (e) {} render(); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", () => { const k = location.hash.slice(1); if (VIEWS[k] && k !== tab) { tab = k; render(); } });

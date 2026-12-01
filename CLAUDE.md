@@ -30,9 +30,13 @@ A aba Prioridades foi removida: o tipo `prioridade` ficou oculto do menu Novo e 
   desenhado no próprio menu), prioridade, Arquivar e Excluir; clicar de novo na opção marcada desmarca. Tarefas arrastam
   dentro e entre blocos (`sortable` com `group`), blocos arrastam entre si. Concluídas vão para o fim do bloco;
   arquivadas (`arquivada: true`) somem e voltam pelo rodapé "Mostrar n arquivadas".
-- Anotações e ideias (`notas()`): tipo `nota` (`texto`, `criadoEm`), coluna à direita da Visão geral (abaixo das listas no
-  celular). "+ Adicionar" cria no topo e já foca; texto editado no lugar (`textoVivo`), altura automática, arrastar e
-  excluir em dois cliques.
+- Anotações e ideias (`notas()`): tipo `nota` (`texto`, `trechos`, `cor`, `criadoEm`), coluna à direita da Visão geral
+  (abaixo das listas no celular). "+ Adicionar" cria no topo e já foca. O texto é um editor `contenteditable` com barra
+  oculta que aparece ao editar: negrito, itálico, sublinhado (também Ctrl+B/I/U) e cor de fundo (`CORES_NOTA`).
+  A formatação é guardada como trechos `{t, b, i, u}` (`trechosDoEditor`) e redesenhada com nós de texto dentro de
+  b/i/u (`nosDosTrechos`); nunca guardar nem inserir HTML. Colar entra como texto simples. `texto` guarda a versão
+  sem formatação. Arrastar pelo ⋮⋮ e excluir em dois cliques.
+- Texto da tarefa: `textarea` de uma linha que cresce (`ajustarAltura`), para mostrar o texto inteiro; Enter sai do campo.
 - `config`: registro único de ajustes (id fixo `config`, item "Ajustes…" no fim do menu Novo, sem excluir). Guarda o nome da
   gestora; `G()` devolve esse nome e os rótulos que o citam em `TIPOS` são funções, resolvidas por `tx()`.
   Padrão quando vazio: "Gestora". Nunca escrever o nome real no código. Guarda também `gaps` (um por linha):
@@ -44,9 +48,10 @@ A aba Prioridades foi removida: o tipo `prioridade` ficou oculto do menu Novo e 
 - `h(tag, attrs, ...filhos)`: único jeito de criar DOM. Texto do usuário entra sempre como nó de texto, nunca como HTML.
 - Dados: todos os registros ficam numa coleção `itens`, um documento por registro, com o campo `tipo`.
   `put` / `patch` / `del` gravam; `init()` escolhe o armazenamento. No Supabase a gravação é otimista: a tela muda na
-  hora e a rede grava em fila por registro (`enfileirar`), desfazendo se falhar. `patch(id, campos, { silent: true })`
+  hora e a rede grava em fila por registro (`enfileirar`), desfazendo se falhar. Só a gravação mais recente de cada
+  registro vai à rede (`versoes`): as que ficaram para trás na fila são puladas. `patch(id, campos, { silent: true })`
   grava sem redesenhar; textos editados no lugar usam `textoVivo()` (grava ao digitar e ao sair do campo).
-  `render()` preserva o campo em foco que tenha `data-foco` (texto e cursor). Nunca gravar só depois da resposta da rede
+  `render()` preserva o campo em foco que tenha `data-foco` (texto e cursor; no editor de anotação, devolve o próprio cartão). Nunca gravar só depois da resposta da rede
   e redesenhar: isso apagava o que estava sendo digitado.
 
 ## Armazenamento
